@@ -5,7 +5,7 @@ build-backend = "poetry.core.masonry.api"
 [tool.poetry]
 name = "yt-video-studio"
 version = "0.1.0"
-description = "LoRA training + SDXL + SVD/Ken Burns pipeline for long-form narrated YouTube videos (4K mastering)."
+description = "LoRA training + SDXL + SVD/Ken Burns pipeline for long-form narrated YouTube videos."
 authors = ["Hariram <you@example.com>"]
 readme = "README.md"
 packages = [{ include = "studio" }]
@@ -13,35 +13,49 @@ packages = [{ include = "studio" }]
 [tool.poetry.dependencies]
 python = ">=3.11,<3.12"
 
-# Compatible HF stack to fix 'offload_state_dict'
-torch = "^2.3"
-transformers = "4.46.1"
-diffusers = "0.30.2"
-huggingface-hub = "0.25.2"
+# Core ML/AI stack - compatible versions for Apple Silicon
+torch = "^2.3.0"
+transformers = "^4.46.0"
+diffusers = "^0.30.0"
+huggingface-hub = "^0.25.0"
+accelerate = "^0.31.0"
+safetensors = "^0.4.2"
+peft = "^0.10.0"
 
-accelerate = ">=0.31"
-safetensors = ">=0.4.2"
-numpy = "^1.26"
-pillow = "^10.3"
-opencv-python = "^4.9"
+# Image/Video processing
+pillow = "^10.3.0"
+opencv-python = "^4.9.0"
 moviepy = "^1.0.3"
+imageio = { version = "^2.33.0", extras = ["ffmpeg"] }
+
+# Audio processing
 pydub = "^0.25.1"
 soundfile = "^0.12.1"
+TTS = { version = "^0.22.0", markers = "python_version < '3.12'" }
+
+# Utilities
+numpy = "^1.26.0"
 pyyaml = "^6.0.1"
 typer = { version = "^0.12.3", extras = ["all"] }
 rich = "^13.7.0"
-imageio = "^2.33"
-TTS = { version = "0.22.0", markers = "python_version < '3.12'" }
-
-# helpful for many LoRA trainers (safe to keep)
-peft = "^0.10.0"
-
-
 
 [tool.poetry.group.dev.dependencies]
-black = "^24.4"
+black = "^24.4.0"
 ruff = "^0.5.0"
+ipython = "^8.24.0"
 
 [tool.poetry.scripts]
 ytvideo = "studio.cli:app"
 train-lora = "studio.train_lora:main"
+
+[tool.black]
+line-length = 120
+target-version = ['py311']
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W"]
+ignore = ["E501"]  # Line too long (handled by black)

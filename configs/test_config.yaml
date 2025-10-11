@@ -1,0 +1,63 @@
+# Test configuration optimized for Apple M4 Pro (48GB RAM)
+# Start with this for testing, then scale up for production
+
+prompt: >-
+  A father and son exploring a mysterious dinosaur island, encountering gentle herbivores 
+  and running from a T-Rex, finding shelter in a crystal cave, bonding through adventure, 
+  cinematic lighting, vivid colors, dramatic atmosphere
+
+# Start with 1 minute for testing, then increase
+minutes: 1
+
+workdir: runs/test_dino_island
+
+# Animation method
+# - 'kenburns': Fast, always works, simple pan/zoom (good for testing)
+# - 'svd': Better quality motion, requires 2-3 min per clip on M4 Pro
+method: kenburns
+
+# Video settings
+# For testing: 1280x720
+# For production: 1920x1080 or higher
+width: 1280
+height: 720
+fps: 24  # 24fps = cinematic feel, 30fps = smooth YouTube
+
+# Optional background music (leave empty for none)
+music: ""
+
+# Image generation quality
+# Higher = better quality but slower
+# steps: 20-25 for testing, 35-50 for production
+# guidance: 6.5-7.5 works well for SDXL
+negative: "lowres, bad quality, deformed, extra limbs, worst quality, blurry, text, watermark, signature"
+steps: 30
+guidance: 7.0
+
+# LoRA settings (update paths after training)
+# Leave empty until you've trained your LoRAs
+lora: ""  # "models/lora/hariram.safetensors,models/lora/son.safetensors"
+lora_scale: 0.85
+lora_triggers: ""  # "hrm-person,son-person"
+
+# 4K mastering (disable for testing to save time)
+master_4k: false
+
+# Random seed for reproducibility
+seed: 42
+
+# ====================================
+# PRODUCTION CONFIG (after testing)
+# ====================================
+# Uncomment and modify for final videos:
+#
+# minutes: 3
+# width: 1920
+# height: 1080
+# steps: 40
+# guidance: 7.5
+# method: svd
+# master_4k: true
+# lora: "models/lora/hariram.safetensors,models/lora/son.safetensors"
+# lora_triggers: "hrm-person,son-person"
+# music: "path/to/background_music.mp3"
