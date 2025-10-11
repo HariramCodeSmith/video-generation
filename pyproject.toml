@@ -1,0 +1,47 @@
+[build-system]
+requires = ["poetry-core>=1.8.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
+name = "yt-video-studio"
+version = "0.1.0"
+description = "LoRA training + SDXL + SVD/Ken Burns pipeline for long-form narrated YouTube videos (4K mastering)."
+authors = ["Hariram <you@example.com>"]
+readme = "README.md"
+packages = [{ include = "studio" }]
+
+[tool.poetry.dependencies]
+python = ">=3.11,<3.12"
+
+# Compatible HF stack to fix 'offload_state_dict'
+torch = "^2.3"
+transformers = "4.46.1"
+diffusers = "0.30.2"
+huggingface-hub = "0.25.2"
+
+accelerate = ">=0.31"
+safetensors = ">=0.4.2"
+numpy = "^1.26"
+pillow = "^10.3"
+opencv-python = "^4.9"
+moviepy = "^1.0.3"
+pydub = "^0.25.1"
+soundfile = "^0.12.1"
+pyyaml = "^6.0.1"
+typer = { version = "^0.12.3", extras = ["all"] }
+rich = "^13.7.0"
+imageio = "^2.33"
+TTS = { version = "0.22.0", markers = "python_version < '3.12'" }
+
+# helpful for many LoRA trainers (safe to keep)
+peft = "^0.10.0"
+
+
+
+[tool.poetry.group.dev.dependencies]
+black = "^24.4"
+ruff = "^0.5.0"
+
+[tool.poetry.scripts]
+ytvideo = "studio.cli:app"
+train-lora = "studio.train_lora:main"
