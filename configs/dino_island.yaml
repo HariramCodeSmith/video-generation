@@ -1,0 +1,17 @@
+prompt: >-
+  Cinematic father-and-son Dinosaur Island adventure. They arrive by helicopter to a misty prehistoric island;
+  explore lush jungles; observe gentle herbivores; survive a sudden T-Rex chase through a canyon; find shelter in
+  an ancient cave with glowing crystals; and finally lift off at sunset, reflecting on courage, curiosity, and family.
+minutes: 20
+workdir: runs/dino_island_ep1
+method: svd
+width: 1280
+height: 720
+fps: 30
+music: ""
+negative: "lowres, bad quality, deformed, extra limbs, worst quality, blurry, text artifact"
+steps: 30
+guidance: 6.8
+lora: "models/lora/hariram.safetensors,models/lora/son.safetensors"
+lora_scale: 0.9
+lora_triggers: "hrm-person,son-person"
