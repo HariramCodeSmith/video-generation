@@ -44,25 +44,45 @@ def generate_image(
     height: int = 720,
 ) -> str:
     """Render a single image and save it to ``out_path``."""
-    device = pick_device()
-    dtype = to_dtype(device)
+
+    # pick device & dtype using your helpers
+    device = pick_device()          # torch.device("mps") | torch.device("cuda") | torch.device("cpu")
+    dtype = to_dtype(device)        # torch.float16 for mps/cuda, torch.float32 for cpu
+
+    # Build loader kwargs; only request fp16 variant when we're actually using fp16
+    loader_kwargs = dict(
+        use_safetensors=True,
+        torch_dtype=dtype,          # (diffusers warns to move to 'dtype' in future; this is fine)
+        low_cpu_mem_usage=False,    # avoid offload_state_dict route that broke before
+    )
+    if dtype == torch.float16:
+        loader_kwargs["variant"] = "fp16"
+
     pipe = StableDiffusionXLPipeline.from_pretrained(
         model_id,
-        torch_dtype=dtype,
-        variant="fp16" if dtype == torch.float16 else None,
-        add_watermarker=False,
+        **loader_kwargs,
     )
-    pipe.to(device)
 
+    # Move to accelerator if available
+    if device.type != "cpu":
+        pipe.to(device)
+
+    # Memory/perf tweaks (safe on MPS)
+    pipe.enable_vae_slicing()
+    pipe.enable_vae_tiling()
+    pipe.enable_attention_slicing()
+
+    # Optional: load LoRA(s)
     if lora_weights:
         _load_loras(pipe, lora_weights, lora_scale)
 
-    generator = torch.Generator(device=device.type)
+    # Reproducibility
+    generator = None
     if seed is not None:
-        generator = generator.manual_seed(seed)
-    else:
-        generator = None
+        # torch.Generator accepts "mps"/"cuda"/"cpu" strings
+        generator = torch.Generator(device=device.type).manual_seed(seed)
 
+    # Workaround for MPS: pre-create latents for speed/stability
     latents = None
     if generator is not None and device.type == "mps":
         latents = randn_tensor(
@@ -87,6 +107,7 @@ def generate_image(
     output_path.parent.mkdir(parents=True, exist_ok=True)
     result.save(output_path.as_posix())
 
+    # Clean up VRAM/Memory
     pipe.to("cpu")
     del pipe
     if device.type == "mps":

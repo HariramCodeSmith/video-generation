@@ -8,7 +8,8 @@ from typing import Iterable
 from .utils import ffmpeg_concat, run, write_concat_list
 
 
-def concat_clips(clips: Iterable[str], out_video: str, fps: int, bitrate: str = "10M") -> str:
+def concat_clips(clips: Iterable[str], out_video: str, fps: int, bitrate: str = "20M") -> str:
+
     output = Path(out_video)
     output.parent.mkdir(parents=True, exist_ok=True)
     list_file = output.with_suffix(".txt")

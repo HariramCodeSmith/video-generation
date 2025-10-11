@@ -21,7 +21,7 @@ from .writer import write_scene_narration
 from .sdxl import generate_image
 from .animate import ken_burns, svd
 
-app = typer.Typer()
+app = typer.Typer(invoke_without_command=True, no_args_is_help=False)
 
 
 def _normalize_list(value: Optional[Iterable[str] | str]) -> List[str]:
@@ -32,7 +32,7 @@ def _normalize_list(value: Optional[Iterable[str] | str]) -> List[str]:
     return [str(item).strip() for item in value if str(item).strip()]
 
 
-@app.command()
+@app.callback()
 def main(
     config: Optional[Path] = typer.Option(None, "--config", help="YAML file with run parameters"),
     prompt: str = typer.Option("", "--prompt", "-p"),
@@ -168,14 +168,29 @@ def main(
     narrated_video = final_dir / "video_narr.mp4"
     run(
         f'ffmpeg -y -i "{silent_video.as_posix()}" -i "{narration_file.as_posix()}" '
-        f'-c:v copy -c:a aac -b:a 192k -shortest "{narrated_video.as_posix()}"'
+        f'-filter_complex "[1:a]loudnorm=I=-14:TP=-1.5:LRA=11[a]" '
+        f'-map 0:v -map "[a]" -c:v copy -c:a aac -b:a 192k -shortest "{narrated_video.as_posix()}"'
     )
+
 
     master_video = narrated_video
     if music and Path(music).exists():
         with_music = final_dir / "with_music.mp4"
         add_music_with_ducking(master_video.as_posix(), music, with_music.as_posix(), music_vol=0.18)
         master_video = with_music
+
+    # --- 4K grading & mastering (always run) ---
+    graded_4k = final_dir / "graded_4k.mp4"
+    run(
+        f'ffmpeg -y -i "{master_video.as_posix()}" '
+        f'-vf "scale=3840:2160:flags=lanczos,eq=contrast=1.05:saturation=1.06:gamma=1.02" '
+        f'-c:v libx264 -preset medium -pix_fmt yuv420p '
+        f'-b:v 55M -maxrate 60M -bufsize 120M '
+        f'-c:a copy "{graded_4k.as_posix()}"'
+    )
+    master_video = graded_4k
+
+
 
     captions_file = final_dir / "captions.srt"
     write_srt(narration_caps, captions_file.as_posix())
