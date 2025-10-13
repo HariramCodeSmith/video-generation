@@ -1,15 +1,73 @@
+# ============================================
+# HOLLYWOOD QUALITY VIDEO STUDIO
+# Complete Production Requirements for M4 Pro (48GB RAM)
+# ============================================
+
+# ============================================
+# CORE ML/AI - PyTorch with MPS Support
+# ============================================
 torch>=2.3.0
-transformers>=4.41.0
+torchvision>=0.18.0
+torchaudio>=2.3.0
+
+# ============================================
+# AI LIBRARIES - CRITICAL VERSIONS
+# These versions are tested and work together perfectly
+# ============================================
+transformers==4.46.0
+diffusers==0.29.2
+peft==0.10.0
 accelerate>=0.31.0
-diffusers>=0.29.0
 safetensors>=0.4.2
-numpy
-pillow
-opencv-python
-moviepy
-pydub
-soundfile
-pyyaml
-typer>=0.12.3
-rich>=13.7.0
+huggingface-hub>=0.23.0
+
+# ============================================
+# IMAGE GENERATION & PROCESSING
+# ============================================
+pillow>=10.0.0
+opencv-python>=4.9.0
+numpy>=1.26.0,<2.0.0
+
+# ============================================
+# VIDEO PROCESSING - CRITICAL VERSION
+# ============================================
+moviepy==1.0.3
+imageio>=2.33.0
+imageio-ffmpeg>=0.4.9
+decorator>=4.4.2
+
+# ============================================
+# AUDIO PROCESSING
+# ============================================
+pydub>=0.25.1
+soundfile>=0.12.1
 TTS>=0.22.0
+
+# ============================================
+# UTILITIES
+# ============================================
+pyyaml>=6.0.1
+typer[all]>=0.12.0
+rich>=13.7.0
+
+# ============================================
+# PACKAGE PURPOSES
+# ============================================
+# torch: Core ML framework with MPS GPU support for M4 Pro
+# transformers: Text encoders for SDXL (CLIP models)
+# diffusers: Stable Diffusion XL and SVD pipelines
+# peft: LoRA training and loading
+# accelerate: Distributed training, model loading optimizations
+# safetensors: Safe model weight format
+# huggingface-hub: Model downloading and caching
+# moviepy: Video editing and Ken Burns effects
+# imageio: Video encoding/decoding
+# opencv-python: Image processing
+# pillow: Image loading/saving
+# pydub: Audio manipulation
+# TTS: Coqui XTTS voice synthesis
+# typer: CLI framework
+# rich: Beautiful console output
+# pyyaml: Config file parsing
+# numpy: Numerical operations
+# soundfile: Audio I/O
