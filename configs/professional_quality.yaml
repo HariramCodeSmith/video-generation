@@ -1,0 +1,120 @@
+# Professional YouTube Quality Configuration
+# Optimized for Apple M4 Pro with 48GB RAM
+
+# ============================================
+# STORY & CONCEPT
+# ============================================
+prompt: >-
+  Epic cinematic father-and-son adventure on a mysterious prehistoric Dinosaur Island.
+  They arrive by helicopter through misty clouds, explore lush primeval jungles filled with
+  ancient ferns and towering trees, encounter gentle giant herbivores grazing peacefully,
+  experience an adrenaline-filled T-Rex chase through narrow canyons, discover shelter in
+  a breathtaking crystal cave with bioluminescent formations, and lift off at golden hour
+  sunset while reflecting on courage, curiosity, family bonds, and the wonder of nature.
+  Cinematic composition, dramatic lighting, film grain, professional color grading.
+
+# ============================================
+# VIDEO SPECIFICATIONS
+# ============================================
+# Duration
+minutes: 20  # 20-minute professional documentary
+
+# Output directory
+workdir: runs/professional_dino_island
+
+# Resolution (Full HD for maximum quality, 4K optional)
+width: 1920   # Full HD width
+height: 1080  # Full HD height
+
+# Frame rate
+fps: 30  # 30fps recommended for YouTube (24fps for film look, 60fps for ultra-smooth)
+
+# ============================================
+# ANIMATION SETTINGS
+# ============================================
+# Animation method: 'svd' for best quality (2-3 min per clip), 'kenburns' for faster (30 sec per clip)
+method: svd  # Use SVD for professional motion
+
+# ============================================
+# IMAGE GENERATION QUALITY
+# ============================================
+# Model settings (higher = better quality but slower)
+steps: 50  # 40-60 recommended for professional quality
+guidance: 7.5  # 7.0-8.0 sweet spot for SDXL
+
+# Negative prompt (what to avoid)
+negative: >-
+  lowres, bad quality, low quality, worst quality, jpeg artifacts, blurry, 
+  out of focus, deformed, disfigured, extra limbs, missing limbs, bad anatomy,
+  bad proportions, watermark, signature, text, username, logo, watermark overlay,
+  grainy, pixelated, amateur, unprofessional
+
+# ============================================
+# LORA CONFIGURATION
+# ============================================
+# Custom LoRA paths (train first with train_lora.py)
+lora: "models/lora/hariram.safetensors,models/lora/son.safetensors"
+lora_scale: 0.85  # 0.7-0.9 recommended
+lora_triggers: "hrm-person,son-person"  # Match your training triggers
+
+# ============================================
+# AUDIO & MUSIC
+# ============================================
+# Background music file (leave empty for none)
+music: ""  # "assets/background_music.mp3"
+
+# ============================================
+# QUALITY & EXPORT OPTIONS
+# ============================================
+# Enable 4K mastering (significantly slower but premium quality)
+master_4k: false  # Set true for final 4K export (3840x2160)
+
+# Random seed for reproducibility
+seed: 42
+
+# ============================================
+# ADVANCED SETTINGS (Fine-tuning)
+# ============================================
+
+# Additional quality parameters (add these manually if needed):
+# - color_grading: "cinematic"  # Options: cinematic, vibrant, natural, dramatic
+# - audio_bitrate: "320k"  # High quality audio
+# - video_bitrate: "25M"  # Professional video bitrate
+# - encoding_preset: "slow"  # slower = better quality
+
+# ============================================
+# RENDER ESTIMATES (M4 Pro 48GB)
+# ============================================
+# For 20-minute video with these settings:
+#
+# Image Generation (SDXL):
+#   - ~2-3 minutes per image
+#   - ~40-50 images total
+#   - Estimated: 2-3 hours
+#
+# Animation (SVD):
+#   - ~2-3 minutes per clip on M4 Pro
+#   - ~40-50 clips total
+#   - Estimated: 2-3 hours
+#
+# Audio & Assembly:
+#   - ~10-15 minutes
+#
+# Total estimated time: 4-6 hours for full production
+#
+# To speed up testing:
+#   - Set minutes: 1-2
+#   - Set method: kenburns
+#   - Set steps: 30
+#   - Disable master_4k
+
+# ============================================
+# YOUTUBE UPLOAD SPECIFICATIONS
+# ============================================
+# Recommended settings for YouTube:
+#   - Resolution: 1920x1080 (Full HD) or 3840x2160 (4K)
+#   - Frame rate: 30fps (or 24fps for film, 60fps for sports)
+#   - Bitrate: 20-25 Mbps for 1080p, 50-80 Mbps for 4K
+#   - Audio: AAC 320kbps, 48kHz
+#   - Format: MP4 (H.264)
+#   - Color space: BT.709 (HD) or BT.2020 (HDR)

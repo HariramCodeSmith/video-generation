@@ -1,0 +1,15 @@
+# Quick test config - 1 minute video to verify setup
+prompt: "A father and son exploring a dinosaur island, cinematic adventure"
+minutes: 1
+workdir: runs/test_setup
+method: kenburns  # Fast for testing
+width: 1280
+height: 720
+fps: 24
+steps: 25  # Lower for faster testing
+guidance: 7.0
+music: ""
+lora: ""
+lora_triggers: ""
+master_4k: false
+seed: 42
