@@ -1,21 +1,35 @@
-"""Stable Diffusion XL helper with optional LoRA support - Optimized for M4 Pro 48GB."""
+"""Fixed SDXL implementation addressing black frame issues."""
 
 from __future__ import annotations
 
 from pathlib import Path
 from typing import Iterable, List, Optional
+import warnings
 
 import torch
 from diffusers import StableDiffusionXLPipeline, DPMSolverMultistepScheduler
-from diffusers.utils.torch_utils import randn_tensor
+from PIL import Image
 from rich.console import Console
 
-from .devices import pick_device, to_dtype
+from studio.devices import pick_device, to_dtype
 
 console = Console()
 
 
+def _verify_image_not_black(image: Image.Image) -> bool:
+    """Check if image is not completely black."""
+    pixels = list(image.getdata())
+    # Check first 100 pixels - if all black, image is likely failed
+    sample = pixels[:100]
+    if image.mode == 'RGB':
+        is_black = all(pixel == (0, 0, 0) for pixel in sample)
+    else:
+        is_black = all(pixel == 0 for pixel in sample)
+    return not is_black
+
+
 def _load_loras(pipe: StableDiffusionXLPipeline, weights: Iterable[str], scale: float) -> None:
+    """Load LoRA weights if they exist."""
     adapters: List[str] = []
     for path in weights:
         weight_path = Path(path)
@@ -35,124 +49,160 @@ def generate_image(
     out_path: str | Path,
     negative: str = "",
     model_id: str = "stabilityai/stable-diffusion-xl-base-1.0",
-    steps: int = 60,  # Hollywood standard
-    guidance: float = 8.0,  # Higher for cinematic quality
+    steps: int = 40,
+    guidance: float = 7.5,
     seed: Optional[int] = None,
     lora_weights: Optional[Iterable[str]] = None,
     lora_scale: float = 0.80,
-    width: int = 1920,
-    height: int = 1080,
+    width: int = 1024,
+    height: int = 1024,
     high_quality: bool = True,
-    cinematic_mode: bool = True,  # Enable Disney-level enhancements
+    cinematic_mode: bool = True,
 ) -> str:
-    """Render a single image optimized for M4 Pro 48GB RAM with Hollywood quality."""
+    """Generate image with fixes for black frame issues."""
 
     device = pick_device()
     dtype = to_dtype(device)
     
-    console.log(f"[cyan]Generating Hollywood-quality image on {device} with dtype {dtype}[/]")
+    # IMPORTANT: For MPS, sometimes float16 causes black images
+    # Try float32 if you're getting black frames
+    if device.type == "mps" and dtype == torch.float16:
+        console.log("[yellow]Note: Using float16 on MPS. If you get black images, set dtype to float32[/]")
     
-    # Enhance prompt with cinematic keywords if in cinematic mode
-    # NEW (OPTIMIZED):
-    # NEW (MUCH SHORTER):
+    console.log(f"[cyan]Generating image on {device} with dtype {dtype}[/]")
+    
+    # Enhanced prompt
     if cinematic_mode:
-        cinematic_enhancement = ", cinematic, photorealistic"
-        enhanced_prompt = prompt + cinematic_enhancement
+        enhanced_prompt = f"{prompt}, cinematic, photorealistic, high quality"
     else:
         enhanced_prompt = prompt
+    
+    console.log(f"[cyan]Prompt: {enhanced_prompt[:100]}...[/]")
 
-    # Build loader kwargs with optimizations for 48GB RAM
-    loader_kwargs = dict(
-        use_safetensors=True,
-        torch_dtype=dtype,
-        # Let diffusers handle memory management automatically for M4 Pro
-    )
+    # Build loader kwargs
+    loader_kwargs = {
+        "torch_dtype": dtype,
+        "use_safetensors": True,
+    }
+    
+    # Only add variant for float16
     if dtype == torch.float16:
         loader_kwargs["variant"] = "fp16"
 
-    pipe = StableDiffusionXLPipeline.from_pretrained(
-        model_id,
-        **loader_kwargs,
-    )
+    try:
+        pipe = StableDiffusionXLPipeline.from_pretrained(
+            model_id,
+            **loader_kwargs,
+        )
+    except Exception as e:
+        console.log(f"[yellow]Failed to load with variant, trying without: {e}[/]")
+        loader_kwargs.pop("variant", None)
+        pipe = StableDiffusionXLPipeline.from_pretrained(
+            model_id,
+            **loader_kwargs,
+        )
 
-    # Move to accelerator
-    if device.type != "cpu":
-        pipe.to(device)
+    # Move to device
+    pipe = pipe.to(device)
 
-    # Professional quality optimizations for M4 Pro
+    # Configure scheduler
     if high_quality:
-        # Use DPM++ scheduler for better quality
         pipe.scheduler = DPMSolverMultistepScheduler.from_config(
             pipe.scheduler.config,
-            use_karras_sigmas=True,  # Better noise schedule
+            use_karras_sigmas=True,
             algorithm_type="dpmsolver++",
         )
-        console.log("[green]Using DPM++ Karras scheduler for high quality[/]")
     
-    # Memory optimizations (safe on MPS with 48GB)
+    # Memory optimizations - but not too aggressive
     pipe.enable_vae_slicing()
-    pipe.enable_vae_tiling()
     
-    # With 48GB RAM, we can use better attention
+    # DON'T use VAE tiling for small images - it can cause artifacts
+    if width >= 1536 or height >= 1536:
+        pipe.enable_vae_tiling()
+    
+    # Attention slicing - use "auto" instead of specific values
     if device.type == "mps":
-        pipe.enable_attention_slicing(slice_size="max")  # Better quality than default
-    else:
-        pipe.enable_attention_slicing(1)
+        # On MPS, "auto" is safer than "max"
+        pipe.enable_attention_slicing("auto")
 
-    # Load LoRAs if provided
+    # Load LoRAs
     if lora_weights:
         _load_loras(pipe, lora_weights, lora_scale)
 
-    # Reproducibility with optimized generator
+    # Setup generator
     generator = None
     if seed is not None:
-        generator = torch.Generator(device=device.type).manual_seed(seed)
+        # IMPORTANT: Generator must be on CPU for MPS compatibility
+        if device.type == "mps":
+            generator = torch.Generator(device="cpu").manual_seed(seed)
+        else:
+            generator = torch.Generator(device=device).manual_seed(seed)
 
-    # MPS optimization: pre-create latents
-    latents = None
-    if generator is not None and device.type == "mps":
-        latents = randn_tensor(
-            (1, 4, height // 8, width // 8),
-            generator=generator,
-            device=device,
-            dtype=dtype,
-        )
-
-    # Generate with professional settings
-    console.log(f"[cyan]Generating {width}x{height} Hollywood-quality image ({steps} steps, guidance {guidance})[/]")
+    console.log(f"[cyan]Generating {width}x{height} image ({steps} steps, guidance {guidance})[/]")
     
-    result = pipe(
-        prompt=enhanced_prompt,
-        negative_prompt=negative,
-        num_inference_steps=steps,
-        guidance_scale=guidance,
-        width=width,
-        height=height,
-        generator=generator,
-        latents=latents,
-        output_type="pil",
-    ).images[0]
+    # Generate with error handling
+    try:
+        with warnings.catch_warnings():
+            warnings.filterwarnings("ignore", category=FutureWarning)
+            warnings.filterwarnings("ignore", category=UserWarning)
+            
+            result = pipe(
+                prompt=enhanced_prompt,
+                negative_prompt=negative,
+                num_inference_steps=steps,
+                guidance_scale=guidance,
+                width=width,
+                height=height,
+                generator=generator,
+                output_type="pil",
+            ).images[0]
+        
+        # Verify image is not black
+        if not _verify_image_not_black(result):
+            console.log("[red]WARNING: Generated image appears to be black![/]")
+            console.log("[yellow]Troubleshooting tips:[/]")
+            console.log("  1. Try using fewer steps (20-30)")
+            console.log("  2. Try different guidance scale (6.0-8.0)")
+            console.log("  3. Simplify the prompt")
+            console.log("  4. Check if MPS is having issues (try CPU)")
+        
+    except Exception as e:
+        console.log(f"[red]Error during generation: {e}[/]")
+        # Fallback: try with simpler settings
+        console.log("[yellow]Attempting generation with fallback settings...[/]")
+        result = pipe(
+            prompt=enhanced_prompt,
+            negative_prompt=negative,
+            num_inference_steps=min(20, steps),
+            guidance_scale=7.0,
+            width=min(768, width),
+            height=min(768, height),
+            generator=generator,
+            output_type="pil",
+        ).images[0]
 
-    # Save with maximum quality
+    # Save image
     output_path = Path(out_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     
-    # Save as PNG for lossless quality
-    if high_quality:
-        result.save(output_path.as_posix(), quality=100, optimize=False)
-    else:
-        result.save(output_path.as_posix(), quality=95)
+    # Save as high-quality PNG
+    result.save(output_path.as_posix(), format="PNG", compress_level=1)
     
-    console.log(f"[green]✓ Saved[/] → {output_path}")
-
-    # Clean up memory efficiently (suppress warnings)
-    import warnings
+    # Verify saved image
+    saved_check = _verify_image_not_black(Image.open(output_path))
+    if saved_check:
+        console.log(f"[green]✓ Image saved successfully[/] → {output_path}")
+    else:
+        console.log(f"[red]✗ WARNING: Saved image is black![/] → {output_path}")
+    
+    # Cleanup
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         pipe.to("cpu")
-    del pipe
+        del pipe
+    
     if device.type == "mps":
-        torch.mps.empty_cache()  # type: ignore[attr-defined]
+        torch.mps.empty_cache()
     elif device.type == "cuda":
         torch.cuda.empty_cache()
 

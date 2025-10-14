@@ -1,4 +1,4 @@
-"""Device helpers for PyTorch pipelines."""
+"""Device helpers for PyTorch pipelines - FIXED for M4 Pro."""
 
 from __future__ import annotations
 
@@ -21,7 +21,14 @@ def pick_device() -> torch.device:
 
 
 def to_dtype(device: torch.device) -> torch.dtype:
-    """Map a device to the preferred floating point precision."""
-    if device.type in {"mps", "cuda"}:
-        return torch.float16
+    """Map a device to the preferred floating point precision.
+    
+    CRITICAL FIX: Use float32 on MPS to avoid black images.
+    MPS with float16 can have numerical instability in SDXL.
+    """
+    # FIXED: Use float32 on MPS for stability (48GB RAM can handle it)
+    if device.type == "mps":
+        return torch.float32  # Changed from float16
+    if device.type == "cuda":
+        return torch.float16  # CUDA is stable with fp16
     return torch.float32
