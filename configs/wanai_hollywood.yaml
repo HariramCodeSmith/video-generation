@@ -1,0 +1,76 @@
+# ============================================
+# WAN-AI HOLLYWOOD PRODUCTION CONFIGURATION
+# Optimized for M4 Pro 48GB RAM
+# ============================================
+
+# ============================================
+# CINEMATIC STORY
+# ============================================
+prompt: >-
+  Epic Hollywood blockbuster: father and son adventure on mysterious Dinosaur Island.
+  Aerial helicopter arrival through volumetric clouds, exploration of primeval jungles,
+  encounters with photorealistic dinosaurs, intense T-Rex chase sequences,
+  discovery of bioluminescent crystal caves, emotional bonding moments,
+  sunset departure with sweeping vistas. Directed by Steven Spielberg,
+  cinematography by Roger Deakins, Hans Zimmer score, IMAX 70mm film,
+  Academy Award winning visual effects, Dolby Vision, cinematic masterpiece.
+
+# ============================================
+# VIDEO SPECIFICATIONS
+# ============================================
+minutes: 20  # Hollywood feature length
+workdir: runs/wanai_hollywood
+
+# Resolution - Full Hollywood 2K Production
+width: 1920   # Cinema 2K width
+height: 1080  # Cinema 2K height
+fps: 30       # TV/YouTube standard (use 24 for film look)
+
+# ============================================
+# WAN-AI SETTINGS
+# ============================================
+# Image Generation
+steps: 60  # Hollywood quality (60+ steps)
+guidance: 7.8  # Optimal for WAN-AI 2.2
+
+# Motion Generation  
+motion_strength: 1.5  # Cinematic motion (1.0-2.0)
+
+# Quality negative prompt
+negative: >-
+  low quality, amateur, poor composition, bad lighting, blurry, out of focus,
+  overexposed, underexposed, jpeg artifacts, compression artifacts, noise,
+  grain, pixelated, watermark, signature, text, logo, CGI, 3D render,
+  cartoon, anime, illustration, sketch, drawing, painting, artificial
+
+# ============================================
+# LORA CONFIGURATION (Character Consistency)
+# ============================================
+lora: "models/lora/hariram.safetensors,models/lora/son.safetensors"
+lora_scale: 0.85
+lora_triggers: "hrm-person,son-person"
+
+# ============================================
+# AUDIO & MUSIC
+# ============================================
+music: ""  # Add path to Hans Zimmer style orchestral track
+
+# ============================================
+# POST-PRODUCTION
+# ============================================
+color_preset: cinematic  # Hollywood color grading
+high_quality: true  # Maximum quality settings
+master_4k: false  # Set true for 4K DCI export
+
+# Random seed for reproducibility
+seed: 42
+
+# ============================================
+# PERFORMANCE ESTIMATES (M4 Pro 48GB)
+# ============================================
+# 20-minute Hollywood production:
+#   - WAN-AI Image Generation: ~3-4 hours (60 steps per image)
+#   - WAN-AI Video Generation: ~4-5 hours (48 frames per clip)
+#   - Audio & Assembly: ~20 minutes
+#   - Color Grading: ~10 minutes
+#   - Total: ~7-10 hours for Hollywood quality

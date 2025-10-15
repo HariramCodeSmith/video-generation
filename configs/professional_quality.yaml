@@ -32,15 +32,15 @@ fps: 30  # 30fps recommended for YouTube (24fps for film look, 60fps for ultra-s
 # ============================================
 # ANIMATION SETTINGS
 # ============================================
-# Animation method: 'svd' for best quality (2-3 min per clip), 'kenburns' for faster (30 sec per clip)
-method: svd  # Use SVD for professional motion
+# Animation method: 'wanai' for best quality (2-3 min per clip), 'kenburns' for faster (30 sec per clip)
+method: wanai  # Use WANAI 2.2 motion for professional motion
 
 # ============================================
 # IMAGE GENERATION QUALITY
 # ============================================
 # Model settings (higher = better quality but slower)
 steps: 50  # 40-60 recommended for professional quality
-guidance: 7.5  # 7.0-8.0 sweet spot for SDXL
+guidance: 7.5  # 7.0-8.0 sweet spot for WANAI 2.2
 
 # Negative prompt (what to avoid)
 negative: >-
@@ -87,12 +87,12 @@ seed: 42
 # ============================================
 # For 20-minute video with these settings:
 #
-# Image Generation (SDXL):
+# Image Generation (WANAI 2.2):
 #   - ~2-3 minutes per image
 #   - ~40-50 images total
 #   - Estimated: 2-3 hours
 #
-# Animation (SVD):
+# Animation (WANAI 2.2 motion):
 #   - ~2-3 minutes per clip on M4 Pro
 #   - ~40-50 clips total
 #   - Estimated: 2-3 hours

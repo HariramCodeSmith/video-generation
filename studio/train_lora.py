@@ -15,19 +15,6 @@ from .utils import run
 console = Console()
 
 
-def ensure_diffusers_examples(repo_dir: Path) -> None:
-    """Clone the diffusers repository if the DreamBooth example is missing."""
-    example = repo_dir / "examples" / "dreambooth" / "train_dreambooth_lora_sdxl.py"
-    if example.exists():
-        return
-    repo_dir.parent.mkdir(parents=True, exist_ok=True)
-    if not repo_dir.exists():
-        run(f"git clone https://github.com/huggingface/diffusers {repo_dir.as_posix()}")
-    if not example.exists():
-        console.log("[red]DreamBooth example missing after clone — update the repository path[/]")
-        raise SystemExit(1)
-
-
 def _build_class_args(train_cfg: Dict[str, Any], out_dir: Path) -> str:
     if not bool(train_cfg.get("with_prior_preservation", True)):
         return ""
@@ -63,10 +50,6 @@ def main() -> None:
         console.log("[red]No people defined in config[/]")
         raise SystemExit(1)
 
-    repo_dir = Path(train_cfg.get("diffusers_repo_dir", ".deps/diffusers"))
-    ensure_diffusers_examples(repo_dir)
-    script = repo_dir / "examples" / "dreambooth" / "train_dreambooth_lora_sdxl.py"
-
     os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
 
     for person in people_cfg:
@@ -86,7 +69,7 @@ def main() -> None:
 
         cmd_parts = [
             "accelerate launch",
-            script.as_posix(),
+            train_cfg.get("trainer_command", "wanai train-lora"),
             f"--pretrained_model_name_or_path {train_cfg['model_id']}",
             f"--instance_data_dir {data_dir.as_posix()}",
             f'--instance_prompt "{instance_prompt}"',

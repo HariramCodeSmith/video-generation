@@ -54,8 +54,8 @@ rich>=13.7.0
 # PACKAGE PURPOSES
 # ============================================
 # torch: Core ML framework with MPS GPU support for M4 Pro
-# transformers: Text encoders for SDXL (CLIP models)
-# diffusers: Stable Diffusion XL and SVD pipelines
+# transformers: Text encoders for WANAI 2.2 (CLIP models)
+# diffusers: WANAI 2.2 pipelines and Ken Burns fallback
 # peft: LoRA training and loading
 # accelerate: Distributed training, model loading optimizations
 # safetensors: Safe model weight format

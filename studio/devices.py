@@ -24,9 +24,9 @@ def to_dtype(device: torch.device) -> torch.dtype:
     """Map a device to the preferred floating point precision.
     
     CRITICAL FIX: Use float32 on MPS to avoid black images.
-    MPS with float16 can have numerical instability in SDXL.
+    MPS with float16 can have numerical instability in WANAI 2.2.
     """
-    # FIXED: Use float32 on MPS for stability (48GB RAM can handle it)
+    # FIXED: Use float32 on MPS for reliable WANAI 2.2 results (48GB RAM can handle it)
     if device.type == "mps":
         return torch.float32  # Changed from float16
     if device.type == "cuda":

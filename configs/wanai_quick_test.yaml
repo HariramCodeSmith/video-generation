@@ -1,0 +1,44 @@
+# ============================================
+# WAN-AI QUICK TEST CONFIGURATION
+# Fast test to verify setup - 1 minute video
+# ============================================
+
+prompt: >-
+  Father and son exploring dinosaur island, cinematic adventure,
+  Hollywood production quality, professional cinematography,
+  dramatic lighting, photorealistic, blockbuster movie
+
+minutes: 1  # 1 minute test
+workdir: runs/wanai_test
+
+# Lower resolution for speed
+width: 1280
+height: 720
+fps: 24
+
+# Faster WAN-AI settings (but still good quality)
+steps: 30  # Reduced for speed
+guidance: 7.0
+motion_strength: 1.2
+
+negative: "low quality, amateur, blurry, watermark, text"
+
+# No LoRA for test (faster without)
+lora: ""
+lora_scale: 0.8
+lora_triggers: ""
+
+# Basic settings
+color_preset: cinematic
+high_quality: false  # Fast mode
+master_4k: false
+seed: 42
+
+# ============================================
+# TEST PERFORMANCE (M4 Pro 48GB)
+# ============================================
+# 1-minute test video:
+#   - WAN-AI Images: ~10-15 minutes
+#   - WAN-AI Videos: ~15-20 minutes  
+#   - Assembly: ~2 minutes
+#   - Total: ~30-40 minutes for quick test

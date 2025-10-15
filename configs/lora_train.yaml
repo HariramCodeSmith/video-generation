@@ -9,7 +9,8 @@ people:
     validation_prompt: "portrait of son-person smiling, cinematic soft light"
 
 train:
-  model_id: "stabilityai/stable-diffusion-xl-base-1.0"
+  trainer_command: "wanai train-lora"
+  model_id: "wanai/wanai-2.2"
   resolution: 1024
   rank: 16
   max_train_steps: 1200
@@ -24,4 +25,3 @@ train:
   class_prompt: "photo of a person"
   num_class_images: 200
   output_root: "runs/lora"
-  diffusers_repo_dir: ".deps/diffusers"
