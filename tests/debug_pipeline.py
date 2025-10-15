@@ -32,19 +32,19 @@ def check_image(image_path: Path) -> dict:
         return {"exists": True, "error": str(e)}
 
 
-def test_sdxl_generation():
-    """Test SDXL image generation."""
+def test_wanai_generation():
+    """Test WANAI image generation."""
     print("=" * 60)
-    print("TEST 1: SDXL Image Generation")
+    print("TEST 1: WANAI Image Generation")
     print("=" * 60)
     
-    from studio.sdxl import generate_image
+    from studio.wanai import generate_image
     
     test_dir = Path("runs/debug_test")
     test_dir.mkdir(parents=True, exist_ok=True)
     
     # Simple test prompt
-    test_image = test_dir / "test_sdxl.png"
+    test_image = test_dir / "test_wanai.png"
     
     print(f"\nGenerating test image to: {test_image}")
     print("Using simple prompt: 'a red apple on a table'")
@@ -69,7 +69,7 @@ def test_sdxl_generation():
         
         if result.get("is_black"):
             print("❌ WARNING: Generated image is BLACK!")
-            print("This indicates an SDXL generation issue.")
+            print("This indicates a WANAI generation issue.")
         else:
             print("✅ Image generated successfully!")
             
@@ -208,7 +208,7 @@ if __name__ == "__main__":
     
     # Run all tests
     test_mps_device()
-    test_sdxl_generation()
+    test_wanai_generation()
     test_ken_burns()
     check_existing_outputs()
     
@@ -216,6 +216,6 @@ if __name__ == "__main__":
     print("DIAGNOSIS COMPLETE")
     print("=" * 60)
     print("\nNext steps:")
-    print("1. If SDXL images are black → MPS/SDXL compatibility issue")
+    print("1. If WANAI images are black → MPS/WANAI compatibility issue")
     print("2. If images OK but videos black → Ken Burns/MoviePy issue")
     print("3. Review error messages above for specific fixes")

@@ -158,46 +158,47 @@ def _ffmpeg_ken_burns(
     return output.as_posix()
 
 
-def svd(
+def wanai_motion(
     image_path: str | Path,
     out_path: str | Path,
     seconds: int = 8,
     fps: int = 30,
     motion_strength: float = 1.2,
     high_quality: bool = True,
+    model_id: str = "wanai/wanai-video-2.2",
 ) -> Optional[str]:
-    """SVD animation - with proper verification."""
-    
+    """Animate an image with the WANAI 2.2 video generator."""
+
     image_path = Path(image_path)
-    
+
     if not _verify_image_readable(image_path):
-        console.log("[yellow]Invalid input, skipping SVD[/]")
+        console.log("[yellow]Invalid input, skipping WANAI motion[/]")
         return None
-    
+
     try:
-        from diffusers import StableVideoDiffusionPipeline
+        from diffusers import DiffusionPipeline
         import imageio.v2 as imageio
         from studio.devices import pick_device, to_dtype
-        
+
         device = pick_device()
         dtype = to_dtype(device)
-        
-        console.log(f"[cyan]Loading SVD on {device}...[/]")
-        
-        pipe = StableVideoDiffusionPipeline.from_pretrained(
-            "stabilityai/stable-video-diffusion-img2vid-xt",
+
+        console.log(f"[cyan]Loading WANAI 2.2 motion on {device}...[/]")
+
+        pipe = DiffusionPipeline.from_pretrained(
+            model_id,
             torch_dtype=dtype,
             variant="fp16" if dtype == torch.float16 else None,
         )
-        pipe.to(device)
-        
-        if device.type == "mps":
+        if hasattr(pipe, "to"):
+            pipe = pipe.to(device)
+
+        if device.type == "mps" and hasattr(pipe, "enable_attention_slicing"):
             pipe.enable_attention_slicing("auto")
-        
-        # Load and resize
+
         image = Image.open(image_path).convert("RGB")
         width, height = image.size
-        
+
         if width > 1024 or height > 1024:
             scale = 1024 / max(width, height)
             new_w = int(width * scale)
@@ -206,46 +207,60 @@ def svd(
             new_h = (new_h // 8) * 8
             image = image.resize((new_w, new_h), Image.Resampling.LANCZOS)
             console.log(f"[yellow]Resized to {new_w}x{new_h}[/]")
-        
+
         num_frames = min(25, max(14, int(seconds * fps / 2)))
         motion_bucket = max(1, min(255, int(135 * motion_strength)))
-        
-        console.log(f"[cyan]Generating {num_frames} frames...[/]")
-        
-        video = pipe(
-            image,
-            decode_chunk_size=4,
-            motion_bucket_id=motion_bucket,
-            num_frames=num_frames,
-            fps=7,
-            noise_aug_strength=0.02,
-        ).frames[0]
-        
+
+        console.log(f"[cyan]Generating {num_frames} frames with WANAI 2.2...[/]")
+
+        kwargs = {
+            "image": image,
+            "num_frames": num_frames,
+            "motion_bucket_id": motion_bucket,
+            "fps": 7,
+        }
+        call_vars = getattr(pipe.__call__, "__code__", None)
+        if call_vars is not None:
+            varnames = call_vars.co_varnames
+            if "decode_chunk_size" in varnames:
+                kwargs["decode_chunk_size"] = 4
+            if "noise_aug_strength" in varnames:
+                kwargs["noise_aug_strength"] = 0.02
+
+        result = pipe(**kwargs)
+        frames = None
+        if hasattr(result, "frames"):
+            frames = result.frames[0]
+        elif isinstance(result, dict) and "frames" in result:
+            frames = result["frames"][0]
+        else:
+            raise RuntimeError("WANAI pipeline did not return frames")
+
         output = Path(out_path)
         output.parent.mkdir(parents=True, exist_ok=True)
-        
-        # Save with FFmpeg backend
+
         imageio.mimwrite(
             output.as_posix(),
-            video,
+            frames,
             fps=fps,
             codec="libx264",
             quality=9 if high_quality else 7,
             pixelformat="yuv420p",
         )
-        
-        console.log(f"[green]✓ SVD complete[/]")
-        
-        # Cleanup
-        pipe.to("cpu")
+
+        console.log(f"[green]✓ WANAI motion complete[/]")
+
+        if hasattr(pipe, "to"):
+            pipe.to("cpu")
         del pipe
         if device.type == "mps":
             torch.mps.empty_cache()
         elif device.type == "cuda":
             torch.cuda.empty_cache()
-        
+
         return output.as_posix()
-        
-    except Exception as e:
-        console.log(f"[yellow]SVD failed: {e}[/]")
+
+    except Exception as exc:
+        console.log(f"[yellow]WANAI motion failed: {exc}[/]")
         return None
+

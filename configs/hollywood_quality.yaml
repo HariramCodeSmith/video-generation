@@ -26,7 +26,7 @@ fps: 24       # Cinematic 24fps (film standard)
 # ============================================
 # ANIMATION - PROFESSIONAL MOTION
 # ============================================
-method: svd  # Stable Video Diffusion for realistic motion
+method: wanai  # WANAI 2.2 motion for realistic animation
 
 # ============================================
 # IMAGE GENERATION - MAXIMUM QUALITY
@@ -98,13 +98,13 @@ seed: 42
 # ============================================
 # 3-minute smoke test (this config):
 #   - Image generation: ~30-40 minutes (15-20 images @ 2 min each)
-#   - SVD animation: ~40-50 minutes (15-20 clips @ 2-3 min each)
+#   - WANAI 2.2 motion animation: ~40-50 minutes (15-20 clips @ 2-3 min each)
 #   - Audio + assembly: ~5 minutes
 #   - Total: ~1.5-2 hours
 #
 # 20-minute final production:
 #   - Image generation: ~3-4 hours (90-100 images)
-#   - SVD animation: ~4-5 hours (90-100 clips)
+#   - WANAI 2.2 motion animation: ~4-5 hours (90-100 clips)
 #   - Audio + assembly: ~15-20 minutes
 #   - Total: ~8-10 hours
 

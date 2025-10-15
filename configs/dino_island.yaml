@@ -4,7 +4,7 @@ prompt: >-
   an ancient cave with glowing crystals; and finally lift off at sunset, reflecting on courage, curiosity, and family.
 minutes: 20
 workdir: runs/dino_island_ep1
-method: svd
+method: wanai
 width: 1280
 height: 720
 fps: 30

@@ -5,7 +5,7 @@ build-backend = "poetry.core.masonry.api"
 [tool.poetry]
 name = "yt-video-studio"
 version = "0.1.0"
-description = "LoRA training + SDXL + SVD/Ken Burns pipeline for long-form narrated YouTube videos."
+description = "LoRA training + WANAI 2.2 + motion/Ken Burns pipeline for long-form narrated YouTube videos."
 authors = ["Hariram <you@example.com>"]
 readme = "README.md"
 packages = [{ include = "studio" }]

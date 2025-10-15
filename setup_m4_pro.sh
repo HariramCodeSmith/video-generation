@@ -151,7 +151,7 @@ echo "   ${YELLOW}python -m studio.cli --config configs/professional_quality.yam
 echo ""
 
 echo -e "${CYAN}💡 Pro Tips for M4 Pro (48GB RAM):${NC}"
-echo "• Use SVD animation for best quality (method: svd)"
+echo "• Use WANAI 2.2 motion for best quality (method: wanai)"
 echo "• 1920x1080 resolution recommended for Full HD"
 echo "• Steps: 40-50 for professional quality"
 echo "• Enable 4K only for final exports (master_4k: true)"

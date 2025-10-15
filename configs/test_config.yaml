@@ -13,7 +13,7 @@ workdir: runs/test_dino_island
 
 # Animation method
 # - 'kenburns': Fast, always works, simple pan/zoom (good for testing)
-# - 'svd': Better quality motion, requires 2-3 min per clip on M4 Pro
+# - 'wanai': Better quality motion, requires 2-3 min per clip on M4 Pro
 method: kenburns
 
 # Video settings
@@ -29,7 +29,7 @@ music: ""
 # Image generation quality
 # Higher = better quality but slower
 # steps: 20-25 for testing, 35-50 for production
-# guidance: 6.5-7.5 works well for SDXL
+# guidance: 6.5-7.5 works well for WANAI 2.2
 negative: "lowres, bad quality, deformed, extra limbs, worst quality, blurry, text, watermark, signature"
 steps: 30
 guidance: 7.0
@@ -56,7 +56,7 @@ seed: 42
 # height: 1080
 # steps: 40
 # guidance: 7.5
-# method: svd
+# method: wanai
 # master_4k: true
 # lora: "models/lora/hariram.safetensors,models/lora/son.safetensors"
 # lora_triggers: "hrm-person,son-person"

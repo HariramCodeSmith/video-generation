@@ -24,8 +24,8 @@ from .planner import build_plan
 from .tts import apple_say, coqui_tts
 from .utils import ensure_dir, run, seconds_to_hhmmss
 from .writer import write_scene_narration
-from .sdxl import generate_image
-from .animate import ken_burns, svd
+from .wanai import generate_image
+from .animate import ken_burns, wanai_motion
 
 app = typer.Typer(invoke_without_command=True, no_args_is_help=False)
 console = Console()
@@ -45,7 +45,7 @@ def main(
     prompt: str = typer.Option("", "--prompt", "-p"),
     minutes: int = typer.Option(20, "--minutes", "-m"),
     workdir: str = typer.Option("runs/episode", "--workdir", "-w"),
-    method: str = typer.Option("svd", help="Animation: svd or kenburns"),
+    method: str = typer.Option("wanai", help="Animation: wanai or kenburns"),
     width: int = typer.Option(1920, help="Video width (1920 for Full HD, 3840 for 4K)"),
     height: int = typer.Option(1080, help="Video height (1080 for Full HD, 2160 for 4K)"),
     fps: int = typer.Option(30, help="Frame rate (24/30/60)"),
@@ -211,8 +211,8 @@ def main(
                 clip_file = clips_dir / f"{chapter_index:02d}_{scene_index:02d}.mp4"
                 animated = None
                 
-                if method.lower() == "svd":
-                    animated = svd(
+                if method.lower() == "wanai":
+                    animated = wanai_motion(
                         image_file, 
                         clip_file, 
                         seconds=scene.seconds, 
