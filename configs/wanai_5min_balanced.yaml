@@ -1,0 +1,59 @@
+# ============================================
+# WAN-AI BALANCED 5-MINUTE PRODUCTION
+# Good quality vs render time balance
+# Perfect for YouTube demos
+# ============================================
+
+prompt: >-
+  Cinematic father and son adventure on Dinosaur Island.
+  Helicopter arrival through misty clouds, exploring lush jungles,
+  encountering gentle herbivores, thrilling T-Rex chase,
+  finding shelter in crystal caves, bonding through adversity,
+  departing at golden sunset. Professional cinematography,
+  dramatic music, emotional storytelling, family adventure,
+  Spielberg-inspired direction, high production value.
+
+minutes: 5  # 5-minute YouTube video
+workdir: runs/wanai_5min_balanced
+
+# Full HD for YouTube
+width: 1920
+height: 1080  
+fps: 30  # Smooth YouTube playback
+
+# Balanced WAN-AI settings
+steps: 45  # Good quality without extreme render times
+guidance: 7.5  # Sweet spot for WAN-AI
+motion_strength: 1.4  # Natural motion
+
+negative: >-
+  low quality, amateur, bad composition, poor lighting,
+  blurry, overexposed, underexposed, artifacts, watermark,
+  text, logo, cartoon, anime, CGI, artificial
+
+# LoRA settings (if trained)
+lora: "models/lora/hariram.safetensors,models/lora/son.safetensors"
+lora_scale: 0.85
+lora_triggers: "hrm-person,son-person"
+
+# Background music (optional)
+music: ""  # Add path to epic orchestral track
+
+# Post-production
+color_preset: cinematic
+high_quality: true  # Still use high quality
+master_4k: false  # No 4K upscaling
+
+seed: 42
+
+# ============================================
+# BALANCED PERFORMANCE (M4 Pro 48GB)
+# ============================================
+# 5-minute balanced production:
+#   - WAN-AI Images: ~45-60 minutes (45 steps)
+#   - WAN-AI Videos: ~60-75 minutes
+#   - Assembly & Audio: ~5 minutes
+#   - Total: ~2-2.5 hours
+#
+# Great for testing full pipeline before
+# committing to 20-minute Hollywood render

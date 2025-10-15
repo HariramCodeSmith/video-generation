@@ -1,0 +1,56 @@
+# ============================================
+# WAN-AI 4K HOLLYWOOD MASTER
+# Ultimate quality for M4 Pro 48GB
+# ============================================
+
+prompt: >-
+  4K Hollywood blockbuster masterpiece: Epic father-son journey through
+  prehistoric Dinosaur Island. Shot on ARRI Alexa 65, anamorphic lenses,
+  Roger Deakins cinematography, practical effects by ILM, color graded
+  for Dolby Vision HDR, IMAX 70mm presentation quality, Academy Award
+  winning visual effects, photorealistic dinosaurs, cinematic perfection,
+  depth of field, volumetric lighting, ray traced reflections,
+  8K textures downsampled to 4K, film grain, professional color timing.
+
+minutes: 3  # Start with 3 minutes for 4K test
+workdir: runs/wanai_4k_master
+
+# 4K DCI Resolution
+width: 3840   # 4K width
+height: 2160  # 4K height
+fps: 24       # Cinema standard
+
+# Maximum WAN-AI quality
+steps: 80  # Maximum steps for 4K
+guidance: 8.0  # Higher guidance for 4K detail
+motion_strength: 1.8  # Dynamic motion for action scenes
+
+negative: >-
+  low quality, low resolution, amateur, poor composition, bad lighting,
+  blurry, out of focus, soft focus, chromatic aberration, lens flare,
+  overexposed, underexposed, jpeg artifacts, compression, noise, grain,
+  pixelated, aliasing, banding, posterization, watermark, signature,
+  text, logo, CGI, 3D render, video game, cartoon, anime, illustration,
+  sketch, drawing, artificial, synthetic, plastic, uncanny valley
+
+# LoRA for characters (optional)
+lora: "models/lora/hariram.safetensors,models/lora/son.safetensors"
+lora_scale: 0.9
+lora_triggers: "hrm-person,son-person"
+
+# Hollywood post-production
+color_preset: dramatic  # Cinematic drama grading
+high_quality: true
+master_4k: true  # Native 4K (no upscaling needed)
+seed: 42
+
+# ============================================
+# 4K RENDER ESTIMATES (M4 Pro 48GB)
+# ============================================
+# 3-minute 4K production:
+#   - WAN-AI 4K Images: ~2 hours (80 steps, 3840x2160)
+#   - WAN-AI 4K Video: ~3 hours (high frame count)
+#   - 4K Assembly: ~30 minutes
+#   - Total: ~5-6 hours for 3 minutes at 4K
+#
+# Full 20-minute 4K would take ~35-40 hours
